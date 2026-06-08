@@ -239,6 +239,27 @@
     .dot-on  { background: var(--success); box-shadow: 0 0 6px var(--success); }
     .dot-off { background: var(--muted); }
 
+    /* Actions */
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+      background: rgba(79, 124, 255, 0.1);
+    }
+
     /* Loading */
     .loading-row td {
       text-align: center;
@@ -305,11 +326,12 @@
               <th>Usuario</th>
               <th>Rol</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody id="tbody">
             <tr class="loading-row">
-              <td colspan="3">
+              <td colspan="4">
                 <div class="spinner"></div>
                 Cargando usuarios...
               </td>
@@ -365,7 +387,7 @@
       const tbody = document.getElementById('tbody');
 
       if (!users.length) {
-        tbody.innerHTML = '<tr class="loading-row"><td colspan="3">No hay usuarios registrados</td></tr>';
+        tbody.innerHTML = '<tr class="loading-row"><td colspan="4">No hay usuarios registrados</td></tr>';
         return;
       }
 
@@ -389,6 +411,11 @@
               ${u.activo ? 'Activo' : 'Inactivo'}
             </span>
           </td>
+          <td>
+            <button class="action-btn" onclick="editUser(${u.id})">
+              ✎ Editar
+            </button>
+          </td>
         </tr>
       `).join('');
     }
@@ -406,6 +433,10 @@
     async function logout() {
       await fetch('/api/logout', { method: 'POST' });
       window.location.href = '/';
+    }
+
+    function editUser(userId) {
+      window.location.href = `/edit-user?id=${userId}`;
     }
   </script>
 </body>

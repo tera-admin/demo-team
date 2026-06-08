@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Usuario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --panel:     #13161e;
+      --panel2:    #181c27;
+      --border:    #1f2433;
+      --accent:    #4f7cff;
+      --accent-glow: rgba(79, 124, 255, 0.2);
+      --text:      #e8eaf0;
+      --muted:     #636882;
+      --success:   #3ecf8e;
+      --danger:    #ff5f72;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,124,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,124,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .layout { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(13,15,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), #7b5cff);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Main content */
+    main { flex: 1; padding: 48px 40px; max-width: 700px; margin: 0 auto; width: 100%; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 36px;
+      animation: fadeDown 0.4s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .back-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .page-title h1 {
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 300;
+    }
+
+    /* Form container */
+    .form-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group:last-of-type { margin-bottom: 32px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    select {
+      width: 100%;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.1);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .checkbox-label {
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    button {
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #7b5cff);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      background: rgba(255, 95, 114, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+
+    .success {
+      background: rgba(62, 207, 142, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="layout">
+
+    <nav>
+      <div class="nav-brand">
+        <div class="brand-icon">⬡</div>
+        Sistema
+      </div>
+      <div class="nav-user">
+        <span id="navUsername">—</span>
+        <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <button class="back-btn" onclick="goBack()">← Volver</button>
+        <div class="page-title">
+          <h1 id="pageTitle">Editar Usuario</h1>
+          <p id="pageSubtitle">Actualiza los datos del usuario</p>
+        </div>
+      </div>
+
+      <div class="form-wrap">
+        <div id="messageContainer"></div>
+        <div id="loadingContainer" class="loading" style="display:none">
+          <div class="spinner"></div>
+          Cargando usuario...
+        </div>
+        <form id="userForm" style="display:none">
+          <div class="form-group">
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="rol">Rol</label>
+            <select id="rol" name="rol" required>
+              <option value="Administrador">Administrador</option>
+              <option value="Editor">Editor</option>
+              <option value="Viewer">Viewer</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="activo" name="activo">
+              <label for="activo" class="checkbox-label">Usuario activo</label>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="btn-secondary" onclick="goBack()">Cancelar</button>
+            <button type="submit" class="btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    let userId;
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/session');
+        const data = await res.json();
+        if (!data.loggedIn) {
+          window.location.href = '/';
+          return;
+        }
+        document.getElementById('navUsername').textContent = data.username || 'Usuario';
+
+        const params = new URLSearchParams(window.location.search);
+        userId = params.get('id');
+
+        if (!userId) {
+          showError('ID de usuario no especificado');
+          return;
+        }
+
+        await loadUser(userId);
+      } catch {
+        window.location.href = '/';
+      }
+    });
+
+    async function loadUser(id) {
+      try {
+        document.getElementById('loadingContainer').style.display = 'block';
+        const res = await fetch(`/api/users/${id}`);
+
+        if (res.status === 401) {
+          window.location.href = '/';
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error('Usuario no encontrado');
+        }
+
+        const user = await res.json();
+
+        document.getElementById('nombre').value = user.nombre;
+        document.getElementById('email').value = user.email;
+        document.getElementById('rol').value = user.rol;
+        document.getElementById('activo').checked = user.activo;
+
+        document.getElementById('loadingContainer').style.display = 'none';
+        document.getElementById('userForm').style.display = 'block';
+      } catch (err) {
+        showError(err.message || 'Error al cargar el usuario');
+      }
+    }
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const user = {
+        nombre: document.getElementById('nombre').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        rol: document.getElementById('rol').value,
+        activo: document.getElementById('activo').checked
+      };
+
+      if (!user.nombre || !user.email) {
+        showError('Todos los campos son obligatorios');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/users/${userId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(user)
+        });
+
+        if (res.status === 401) {
+          window.location.href = '/';
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error('Error al guardar el usuario');
+        }
+
+        showSuccess('Usuario actualizado correctamente');
+        setTimeout(() => window.location.href = '/users', 1500);
+      } catch (err) {
+        showError(err.message || 'Error al guardar los cambios');
+      }
+    });
+
+    function showError(message) {
+      const container = document.getElementById('messageContainer');
+      container.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+      container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showSuccess(message) {
+      const container = document.getElementById('messageContainer');
+      container.innerHTML = `<div class="success">${escapeHtml(message)}</div>`;
+      container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function goBack() {
+      window.location.href = '/users';
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

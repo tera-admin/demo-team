@@ -66,6 +66,54 @@ app.get('/api/users', requireAuth, (req, res) => {
   }
 });
 
+app.get('/api/users/:id', requireAuth, (req, res) => {
+  try {
+    const data = fs.readFileSync(USERS_FILE, 'utf8');
+    const users = JSON.parse(data);
+    const user = users.find(u => u.id === parseInt(req.params.id));
+
+    if (!user) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: 'Error al leer usuario' });
+  }
+});
+
+app.put('/api/users/:id', requireAuth, (req, res) => {
+  try {
+    const { nombre, email, rol, activo } = req.body;
+
+    if (!nombre || !email || !rol) {
+      return res.status(400).json({ error: 'Campos requeridos faltantes' });
+    }
+
+    const data = fs.readFileSync(USERS_FILE, 'utf8');
+    let users = JSON.parse(data);
+
+    const userIndex = users.findIndex(u => u.id === parseInt(req.params.id));
+
+    if (userIndex === -1) {
+      return res.status(404).json({ error: 'Usuario no encontrado' });
+    }
+
+    users[userIndex] = {
+      ...users[userIndex],
+      nombre: nombre.trim(),
+      email: email.trim(),
+      rol,
+      activo: typeof activo === 'boolean' ? activo : true
+    };
+
+    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+    res.json(users[userIndex]);
+  } catch (err) {
+    res.status(500).json({ error: 'Error al actualizar usuario' });
+  }
+});
+
 // ─── Rutas de páginas HTML ────────────────────────────────────────────────────
 
 app.get('/', (req, res) => {
@@ -74,6 +122,10 @@ app.get('/', (req, res) => {
 
 app.get('/users', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'users.html'));
+});
+
+app.get('/edit-user', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'edit-user.html'));
 });
 
 // ─── Inicio del servidor ──────────────────────────────────────────────────────
