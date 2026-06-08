@@ -1,0 +1,19 @@
+services:
+  web:
+    # Construye la imagen usando el Dockerfile de este directorio
+    build: .
+
+    # Nombre del contenedor (opcional, pero útil para identificarlo)
+    container_name: docker-practica-web
+
+    # Mapeo de puertos: puerto_local:puerto_contenedor
+    # Accedés desde tu navegador en http://localhost:3000
+    ports:
+      - "3000:3000"
+
+    # Reinicia el contenedor automáticamente si se cae
+    restart: unless-stopped
+
+    # Variables de entorno (útil para configuración sin tocar el código)
+    environment:
+      - NODE_ENV=production

@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "nombre": "Admin Sistema",
+    "email": "admin@empresa.com",
+    "rol": "Administrador",
+    "activo": true
+  },
+  {
+    "id": 2,
+    "nombre": "María González",
+    "email": "maria.gonzalez@empresa.com",
+    "rol": "Editor",
+    "activo": true
+  },
+  {
+    "id": 3,
+    "nombre": "Carlos Fernández",
+    "email": "carlos.fernandez@empresa.com",
+    "rol": "Viewer",
+    "activo": true
+  },
+  {
+    "id": 4,
+    "nombre": "Laura Martínez",
+    "email": "laura.martinez@empresa.com",
+    "rol": "Editor",
+    "activo": false
+  },
+  {
+    "id": 5,
+    "nombre": "Diego Rodríguez",
+    "email": "diego.rodriguez@empresa.com",
+    "rol": "Viewer",
+    "activo": true
+  }
+]

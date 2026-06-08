@@ -1,0 +1,23 @@
+# Dependencias de Node (se instalan con npm install)
+node_modules/
+
+# Base de datos local - se sube solo la primera vez como seed
+# Después de la primera carga, agregar data/users.json acá
+# data/users.json
+
+# Variables de entorno con datos sensibles
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/

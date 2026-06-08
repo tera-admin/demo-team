@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --panel:     #13161e;
+      --panel2:    #181c27;
+      --border:    #1f2433;
+      --accent:    #4f7cff;
+      --accent-glow: rgba(79, 124, 255, 0.2);
+      --text:      #e8eaf0;
+      --muted:     #636882;
+      --success:   #3ecf8e;
+      --danger:    #ff5f72;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Fondo */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,124,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,124,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Layout */
+    .layout { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(13,15,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), #7b5cff);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Main content */
+    main { flex: 1; padding: 48px 40px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      animation: fadeDown 0.4s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title h1 {
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 300;
+    }
+
+    /* Stats strip */
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      animation: fadeDown 0.4s 0.1s ease both;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 24px;
+      min-width: 140px;
+    }
+
+    .stat-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-card .value { font-size: 26px; font-weight: 600; margin-top: 4px; }
+    .stat-card .value.accent { color: var(--accent); }
+    .stat-card .value.success { color: var(--success); }
+
+    /* Table container */
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeUp 0.5s 0.15s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      background: var(--panel2);
+      padding: 13px 20px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    td { padding: 16px 20px; font-size: 14px; vertical-align: middle; }
+
+    /* Avatar */
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #7b5cff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-cell { display: flex; align-items: center; gap: 12px; }
+    .user-name { font-weight: 500; }
+    .user-email { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Rol badge */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-admin    { background: rgba(79,124,255,0.15);  color: var(--accent);  }
+    .badge-editor   { background: rgba(62,207,142,0.12);  color: var(--success); }
+    .badge-viewer   { background: rgba(255,255,255,0.06); color: var(--muted);   }
+
+    /* Estado */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .dot-on  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .dot-off { background: var(--muted); }
+
+    /* Loading */
+    .loading-row td {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="layout">
+
+    <nav>
+      <div class="nav-brand">
+        <div class="brand-icon">⬡</div>
+        Sistema
+      </div>
+      <div class="nav-user">
+        <span id="navUsername">—</span>
+        <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <div class="page-title">
+          <h1>Usuarios</h1>
+          <p>Listado de usuarios del sistema</p>
+        </div>
+      </div>
+
+      <div class="stats" id="statsStrip" style="display:none">
+        <div class="stat-card">
+          <div class="label">Total</div>
+          <div class="value accent" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Activos</div>
+          <div class="value success" id="statActivos">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Inactivos</div>
+          <div class="value" id="statInactivos">0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr class="loading-row">
+              <td colspan="3">
+                <div class="spinner"></div>
+                Cargando usuarios...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    // Verificar sesión al cargar
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/session');
+        const data = await res.json();
+        if (!data.loggedIn) {
+          window.location.href = '/';
+          return;
+        }
+        document.getElementById('navUsername').textContent = data.username || 'Usuario';
+        loadUsers();
+      } catch {
+        window.location.href = '/';
+      }
+    });
+
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/users');
+        if (res.status === 401) { window.location.href = '/'; return; }
+
+        const users = await res.json();
+        renderTable(users);
+        renderStats(users);
+      } catch {
+        document.getElementById('tbody').innerHTML =
+          '<tr class="loading-row"><td colspan="3">Error al cargar usuarios</td></tr>';
+      }
+    }
+
+    function getInitials(nombre) {
+      return nombre.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    function getBadgeClass(rol) {
+      const map = { 'Administrador': 'badge-admin', 'Editor': 'badge-editor', 'Viewer': 'badge-viewer' };
+      return map[rol] || 'badge-viewer';
+    }
+
+    function renderTable(users) {
+      const tbody = document.getElementById('tbody');
+
+      if (!users.length) {
+        tbody.innerHTML = '<tr class="loading-row"><td colspan="3">No hay usuarios registrados</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="avatar">${getInitials(u.nombre)}</div>
+              <div>
+                <div class="user-name">${u.nombre}</div>
+                <div class="user-email">${u.email}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge ${getBadgeClass(u.rol)}">${u.rol}</span>
+          </td>
+          <td>
+            <span class="status">
+              <span class="dot ${u.activo ? 'dot-on' : 'dot-off'}"></span>
+              ${u.activo ? 'Activo' : 'Inactivo'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStats(users) {
+      const activos   = users.filter(u => u.activo).length;
+      const inactivos = users.length - activos;
+
+      document.getElementById('statTotal').textContent    = users.length;
+      document.getElementById('statActivos').textContent  = activos;
+      document.getElementById('statInactivos').textContent = inactivos;
+      document.getElementById('statsStrip').style.display = 'flex';
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>
