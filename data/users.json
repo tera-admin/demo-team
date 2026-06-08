@@ -4,34 +4,39 @@
     "nombre": "Admin Sistema",
     "email": "admin@empresa.com",
     "rol": "Administrador",
-    "activo": true
+    "activo": true,
+    "password": "$2b$10$9EdVc.eJf41PtRsM9j8zc.IAQmAMvh0dOPPowQBvhuQhXqHEXbT4W"
   },
   {
     "id": 2,
     "nombre": "María González",
     "email": "maria.gonzalez@empresa.com",
     "rol": "Editor",
-    "activo": true
+    "activo": true,
+    "password": "$2b$10$TZDkMCDf72t/OzbBH71eE.qlYNYieSAmAHtPTysHZcb2AELdq1lty"
   },
   {
     "id": 3,
     "nombre": "Carlos Fernández",
     "email": "carlos.fernandez@empresa.com",
     "rol": "Viewer",
-    "activo": true
+    "activo": true,
+    "password": "$2b$10$N6dI/6reTPfTmJ2H9CJK0.Bs3VRIS5z5io9wZr5lBOVX4mXvSosm."
   },
   {
     "id": 4,
     "nombre": "Laura Martínez",
     "email": "laura.martinez@empresa.com",
     "rol": "Editor",
-    "activo": false
+    "activo": false,
+    "password": "$2b$10$d73bcKBfswOshwG7uIGq6uvETSf/mwowtYY1sC6glWXp3Rmk220EO"
   },
   {
     "id": 5,
     "nombre": "Diego Rodríguez",
     "email": "diego.rodriguez@empresa.com",
     "rol": "Viewer",
-    "activo": true
+    "activo": true,
+    "password": "$2b$10$Z0a5h61kFkogalbxpuPfjuQURTCMXWihD1Dd67.hQe3aAKqZin50m"
   }
 ]

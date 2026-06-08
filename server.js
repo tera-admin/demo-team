@@ -1,4 +1,5 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
 const session = require('express-session');
@@ -34,7 +35,7 @@ function requireAuth(req, res, next) {
 
 // ─── Rutas de autenticación ───────────────────────────────────────────────────
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
 
   if (username === SYSTEM_CREDENTIALS.username && password === SYSTEM_CREDENTIALS.password) {
@@ -82,9 +83,9 @@ app.get('/api/users/:id', requireAuth, (req, res) => {
   }
 });
 
-app.put('/api/users/:id', requireAuth, (req, res) => {
+app.put('/api/users/:id', requireAuth, async (req, res) => {
   try {
-    const { nombre, email, rol, activo } = req.body;
+    const { nombre, email, rol, activo, password } = req.body;
 
     if (!nombre || !email || !rol) {
       return res.status(400).json({ error: 'Campos requeridos faltantes' });
@@ -99,7 +100,7 @@ app.put('/api/users/:id', requireAuth, (req, res) => {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
-    users[userIndex] = {
+    const updatedUser = {
       ...users[userIndex],
       nombre: nombre.trim(),
       email: email.trim(),
@@ -107,6 +108,11 @@ app.put('/api/users/:id', requireAuth, (req, res) => {
       activo: typeof activo === 'boolean' ? activo : true
     };
 
+    if (password && password.trim()) {
+      updatedUser.password = await bcrypt.hash(password.trim(), 10);
+    }
+
+    users[userIndex] = updatedUser;
     fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
     res.json(users[userIndex]);
   } catch (err) {
