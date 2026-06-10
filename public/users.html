@@ -324,6 +324,7 @@
           <thead>
             <tr>
               <th>Usuario</th>
+              <th>Username</th>
               <th>Rol</th>
               <th>Estado</th>
               <th>Acciones</th>
@@ -331,7 +332,7 @@
           </thead>
           <tbody id="tbody">
             <tr class="loading-row">
-              <td colspan="4">
+              <td colspan="5">
                 <div class="spinner"></div>
                 Cargando usuarios...
               </td>
@@ -387,7 +388,7 @@
       const tbody = document.getElementById('tbody');
 
       if (!users.length) {
-        tbody.innerHTML = '<tr class="loading-row"><td colspan="4">No hay usuarios registrados</td></tr>';
+        tbody.innerHTML = '<tr class="loading-row"><td colspan="5">No hay usuarios registrados</td></tr>';
         return;
       }
 
@@ -401,6 +402,9 @@
                 <div class="user-email">${u.email}</div>
               </div>
             </div>
+          </td>
+          <td>
+            <span style="font-family: monospace; color: var(--accent);">@${u.username}</span>
           </td>
           <td>
             <span class="badge ${getBadgeClass(u.rol)}">${u.rol}</span>

@@ -333,6 +333,11 @@
           </div>
 
           <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+          </div>
+
+          <div class="form-group">
             <label for="email">Email</label>
             <input type="email" id="email" name="email" required>
           </div>
@@ -417,6 +422,7 @@
         const user = await res.json();
 
         document.getElementById('nombre').value = user.nombre;
+        document.getElementById('username').value = user.username;
         document.getElementById('email').value = user.email;
         document.getElementById('rol').value = user.rol;
         document.getElementById('activo').checked = user.activo;
@@ -451,6 +457,7 @@
 
       const user = {
         nombre: document.getElementById('nombre').value.trim(),
+        username: document.getElementById('username').value.trim(),
         email: document.getElementById('email').value.trim(),
         rol: document.getElementById('rol').value,
         activo: document.getElementById('activo').checked
@@ -460,7 +467,7 @@
         user.password = password;
       }
 
-      if (!user.nombre || !user.email) {
+      if (!user.nombre || !user.username || !user.email) {
         showError('Todos los campos son obligatorios');
         return;
       }

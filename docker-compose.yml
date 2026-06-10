@@ -17,3 +17,8 @@ services:
     # Variables de entorno (útil para configuración sin tocar el código)
     environment:
       - NODE_ENV=production
+
+    # Volúmenes para sincronizar cambios en tiempo real
+    volumes:
+      - .:/app
+      - /app/node_modules

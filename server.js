@@ -85,9 +85,9 @@ app.get('/api/users/:id', requireAuth, (req, res) => {
 
 app.put('/api/users/:id', requireAuth, async (req, res) => {
   try {
-    const { nombre, email, rol, activo, password } = req.body;
+    const { nombre, username, email, rol, activo, password } = req.body;
 
-    if (!nombre || !email || !rol) {
+    if (!nombre || !username || !email || !rol) {
       return res.status(400).json({ error: 'Campos requeridos faltantes' });
     }
 
@@ -100,9 +100,17 @@ app.put('/api/users/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
 
+    const usernameNormalized = username.trim().toLowerCase();
+    const existingUsername = users.find(u => u.id !== parseInt(req.params.id) && u.username.toLowerCase() === usernameNormalized);
+
+    if (existingUsername) {
+      return res.status(400).json({ error: 'El username ya existe' });
+    }
+
     const updatedUser = {
       ...users[userIndex],
       nombre: nombre.trim(),
+      username: usernameNormalized,
       email: email.trim(),
       rol,
       activo: typeof activo === 'boolean' ? activo : true
